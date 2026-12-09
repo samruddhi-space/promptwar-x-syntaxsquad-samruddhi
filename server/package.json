@@ -4,6 +4,9 @@
   "description": "Express backend for the AI-powered Event Manager",
   "main": "index.js",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js",

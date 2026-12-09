@@ -12,19 +12,41 @@ async function startTestServer(app) {
   });
 }
 
-test("GET /api/health returns 200 without exposing API key", async () => {
-  const app = createApp();
-  const { server, baseUrl } = await startTestServer(app);
+test("Vercel entry serves GET /api/health without a Gemini API key", async () => {
+  const previousVercel = process.env.VERCEL;
+  const previousApiKey = process.env.GEMINI_API_KEY;
+  process.env.VERCEL = "1";
+  delete process.env.GEMINI_API_KEY;
+
+  let server;
   try {
-    const res = await fetch(`${baseUrl}/api/health`);
+    const { default: app } = await import("../index.js");
+    const started = await startTestServer(app);
+    server = started.server;
+
+    const res = await fetch(`${started.baseUrl}/api/health`);
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.equal(body.status, "ok");
-    assert.equal(typeof body.geminiConfigured, "boolean");
+    assert.equal(body.geminiConfigured, false);
     assert.equal(typeof body.model, "string");
     assert.equal("geminiApiKey" in body, false);
   } finally {
-    server.close();
+    if (server) {
+      await new Promise((resolve) => server.close(resolve));
+    }
+
+    if (previousVercel === undefined) {
+      delete process.env.VERCEL;
+    } else {
+      process.env.VERCEL = previousVercel;
+    }
+
+    if (previousApiKey === undefined) {
+      delete process.env.GEMINI_API_KEY;
+    } else {
+      process.env.GEMINI_API_KEY = previousApiKey;
+    }
   }
 });
 
