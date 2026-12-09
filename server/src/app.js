@@ -1,3 +1,4 @@
+
 import cors from "cors";
 import express from "express";
 import { getEnvConfig } from "./config/env.js";
@@ -14,6 +15,7 @@ export function createApp(options = {}) {
       origin: env.clientUrl,
     })
   );
+
   app.use(express.json({ limit: "1mb" }));
 
   app.get("/", (req, res) => {
@@ -26,7 +28,6 @@ export function createApp(options = {}) {
   app.use("/api", createHealthRouter());
   app.use("/api", createEventRouter(options.orchestratorDeps));
 
-  // Handle malformed JSON bodies sent by clients
   app.use((err, req, res, next) => {
     if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
       return res.status(400).json({
@@ -44,7 +45,6 @@ export function createApp(options = {}) {
     });
   });
 
-  // Centralized safe error handler (never exposes secrets)
   app.use((err, req, res, next) => {
     if (res.headersSent) {
       return next(err);
@@ -66,3 +66,7 @@ export function createApp(options = {}) {
 
   return app;
 }
+
+// Default Express application export for Vercel.
+const app = createApp();
+export default app;
