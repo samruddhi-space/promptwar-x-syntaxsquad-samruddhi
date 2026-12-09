@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createApp } from "../src/app.js";
+import { ApiConfigurationError } from "../src/utils/errors.js";
+
+async function startTestServer(app) {
+  return new Promise((resolve) => {
+    const server = app.listen(0, () => {
+      const { port } = server.address();
+      resolve({ server, baseUrl: `http://127.0.0.1:${port}` });
+    });
+  });
+}
+
+test("GET /api/health returns 200 without exposing API key", async () => {
+  const app = createApp();
+  const { server, baseUrl } = await startTestServer(app);
+  try {
+    const res = await fetch(`${baseUrl}/api/health`);
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.status, "ok");
+    assert.equal(typeof body.geminiConfigured, "boolean");
+    assert.equal(typeof body.model, "string");
+    assert.equal("geminiApiKey" in body, false);
+  } finally {
+    server.close();
+  }
+});
+
+test("POST /api/events/plan returns 400 for invalid input", async () => {
+  const app = createApp();
+  const { server, baseUrl } = await startTestServer(app);
+  try {
+    const res = await fetch(`${baseUrl}/api/events/plan`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: "" }),
+    });
+    assert.equal(res.status, 400);
+    const body = await res.json();
+    assert.equal(body.code, "VALIDATION_ERROR");
+    assert.ok(Array.isArray(body.details));
+  } finally {
+    server.close();
+  }
+});
+
+test("POST /api/events/plan returns 503 when Gemini API key is missing", async () => {
+  const app = createApp({
+    orchestratorDeps: {
+      createClient: () => {
+        throw new ApiConfigurationError("GEMINI_API_KEY is missing.");
+      },
+    },
+  });
+  const { server, baseUrl } = await startTestServer(app);
+  try {
+    const res = await fetch(`${baseUrl}/api/events/plan`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: "Hackathon",
+        eventType: "Hackathon",
+        date: "2026-12-20",
+        format: "virtual",
+        headcount: 50,
+        budget: 1000,
+      }),
+    });
+    assert.equal(res.status, 503);
+    const body = await res.json();
+    assert.equal(body.code, "API_CONFIGURATION_ERROR");
+  } finally {
+    server.close();
+  }
+});

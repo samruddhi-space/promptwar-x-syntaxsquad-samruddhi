@@ -1,0 +1,93 @@
+:root {
+  color-scheme: dark;
+  --bg-page: #090d16;
+  --bg-surface: #111827;
+  --bg-subtle: #151f30;
+  --bg-muted: #202c40;
+  --border: #27344a;
+  --border-strong: #394a64;
+
+  --text-primary: #eef2ff;
+  --text-secondary: #b4c0d4;
+  --text-muted: #8291a9;
+
+  --brand: #9b8cff;
+  --brand-hover: #b0a5ff;
+  --brand-soft: #211f3d;
+  --brand-border: #484174;
+
+  --emerald: #4adea1;
+  --emerald-soft: #102c29;
+  --emerald-border: #21564a;
+
+  --amber: #f6c66b;
+  --amber-soft: #302719;
+  --amber-border: #68502b;
+
+  --rose: #ff788e;
+  --rose-soft: #321d2a;
+  --rose-border: #6b3546;
+
+  --orange: #ff9a68;
+  --orange-soft: #33231f;
+  --orange-border: #704537;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.16);
+  --shadow-md: 0 18px 42px -20px rgba(0, 0, 0, 0.7);
+
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 68% -12%, rgba(87, 71, 173, 0.16), transparent 38rem),
+    var(--bg-page);
+  color: var(--text-primary);
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  color: #fff;
+  background: #6656c9;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
