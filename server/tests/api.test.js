@@ -20,7 +20,11 @@ test("Vercel entry serves GET /api/health without a Gemini API key", async () =>
 
   let server;
   try {
-    const { default: app } = await import("../index.js");
+    const { default: app } = await import("../src/app.js");
+    const { default: entryApp } = await import("../index.js");
+    assert.equal(typeof app, "function");
+    assert.equal(entryApp, app);
+
     const started = await startTestServer(app);
     server = started.server;
 
